@@ -2,7 +2,7 @@
 
 **A search with no end.** You are a Surveyor in an endless megastructure, searching for the sky.
 
-## ▶ [PLAY IN YOUR BROWSER]([https://Tombcat66.github.io/accretion/](https://tombcat66.github.io/Accretion-Blame-inspired-procedural-megastructure-game/))
+## ▶ [PLAY IN YOUR BROWSER](https://tombcat66.github.io/Accretion-Blame-inspired-procedural-megastructure-game/))
 
 No install or download. It needs a browser with WebGL2: current Chrome, Edge, Firefox or Safari. A dedicated graphics card helps a lot.
 
