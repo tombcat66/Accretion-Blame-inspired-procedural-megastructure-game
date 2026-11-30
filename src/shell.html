@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACCRETION — a search with no end</title>
+<style>
+html,body{margin:0;height:100%;background:#040405;overflow:hidden;font-family:"Courier New",Courier,monospace;color:#d8d2c4}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+.hud{position:fixed;pointer-events:none;text-transform:uppercase;letter-spacing:.14em;font-weight:bold;font-size:12px;line-height:1.55;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px -1px 0 #000;white-space:pre}
+#district{top:22px;left:24px;transition:opacity 1.2s}
+#dA{font-size:11px;color:#8d887c}#dB{font-size:26px;letter-spacing:.2em;margin:2px 0 4px}#dC,#dD{font-size:11px;color:#a8a294}
+#dmini{bottom:22px;left:50%;transform:translateX(-50%);font-size:10px;color:#77736a}
+#stats{top:22px;right:24px;text-align:right;color:#a8a294}#stats b{color:#e8e2d2}
+#signal{top:22px;left:50%;transform:translateX(-50%);font-size:12px;color:#e9c48a}
+#bars{bottom:44px;left:24px}
+#disturb{bottom:44px;right:24px;text-align:right}
+#cross{top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:normal;letter-spacing:0}
+#sub{bottom:110px;left:50%;transform:translateX(-50%);font-size:12px;color:#e8e2d2;opacity:0;transition:opacity .4s}
+#speech{bottom:140px;left:50%;transform:translateX(-50%);font-size:14px;color:#f1d39c;opacity:0;transition:opacity .6s;white-space:normal;max-width:70vw;text-align:center;letter-spacing:.06em;text-transform:none}
+#msg{top:36%;left:50%;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity 1.5s}
+#msgA{font-size:34px;letter-spacing:.32em}#msgB{font-size:13px;color:#a8a294;margin-top:8px;letter-spacing:.3em}
+#title,#paused{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(10,10,12,.55),rgba(0,0,0,.94));cursor:pointer;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+#title h1{font-size:64px;letter-spacing:.5em;margin:0 0 6px 0.5em;font-weight:bold}
+#title .sub{color:#8d887c;font-size:13px;letter-spacing:.35em;margin-bottom:38px}
+#title .go{border:2px solid #d8d2c4;padding:12px 26px;font-weight:bold;font-size:14px}
+#title .go.loading{border-color:#555;color:#8d887c;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+#title .ctl,#help{font-size:11px;color:#8d887c;line-height:1.9;margin-top:34px;letter-spacing:.14em;white-space:pre;text-align:left}
+#help{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);border:1px solid #555;padding:22px 30px;display:none;color:#c8c2b4;margin:0}
+#paused{display:none;font-size:16px}
+#err{position:fixed;left:12px;bottom:12px;color:#f66;font-size:11px;white-space:pre-wrap;max-width:90vw}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="district"><div id="dA"></div><div id="dB"></div><div id="dC"></div><div id="dD"></div></div>
+<div class="hud" id="dmini"></div>
+<div class="hud" id="stats"></div>
+<div class="hud" id="signal"></div>
+<div class="hud" id="bars"></div>
+<div class="hud" id="disturb"></div>
+<div class="hud" id="cross">+</div>
+<div class="hud" id="sub"></div>
+<div class="hud" id="speech"></div>
+<div class="hud" id="msg"><div id="msgA"></div><div id="msgB"></div></div>
+<pre class="hud" id="help">WASD        MOVE                 SHIFT      SPRINT
+MOUSE       LOOK                 WHEEL      CAMERA DISTANCE
+SPACE       JUMP · DOUBLE JUMP IN AIR · KICK OFF WALLS
+C / CTRL    SLIDE WHEN RUNNING · CROUCH · LET GO OF WALL
+Q / MMB     GRAPPLING HOOK, 420 M (PRESS AGAIN OR SPACE TO RELEASE)
+RUN ALONG A WALL MIDAIR      WALL-RUN (CHAIN KICKS BETWEEN WALLS)
+W INTO A WALL MIDAIR         CLIMB (E TO GRAB/LET GO ANYWHERE)
+RUN OR CLIMB INTO A LEDGE    VAULT OVER IT
+LMB HOLD    CHARGE THE CUTTER \u2014 RELEASE TO BORE A TUNNEL (600 M)
+RMB / F     STRIKE (BREAKS WHAT YOU HIT)
+TAB STYLE   G QUALITY   [ ] RESOLUTION   \ AUTO-RES   M MUTE   H HELP
+
+SLIDE-JUMP AND LAND-JUMP TO KEEP YOUR SPEED.
+BREAKING THE CITY RAISES DISTURBANCE. THE CITY ANSWERS.</pre>
+<div id="title">
+  <h1>ACCRETION</h1>
+  <div class="sub">a search with no end</div>
+  <div class="go loading" id="go">THE ARCHITECT IS GROWING THE CITY…</div>
+  <div class="ctl">The city has been growing for longer than anyone has counted.
+Somewhere above, they say, it stops. You were built to find out.
+
+WASD move · space jump / double jump · C slide · Q grappling hook
+wall-run along walls · W into a wall to climb · hold LMB to charge the cutter, release to bore a tunnel · H for all controls</div>
+</div>
+<div id="paused">PAUSED — CLICK TO RESUME</div>
+<div id="err"></div>
+<script id="sdf" type="x-shader/x-shared">
+/*SDF*/
+</script>
+<script>
+window.addEventListener('error', e => { document.getElementById('err').textContent = 'ERROR: ' + (e.message||e) ; });
+/*SHADERS*/
+/*GAME*/
+</script>
+</body>
+</html>
