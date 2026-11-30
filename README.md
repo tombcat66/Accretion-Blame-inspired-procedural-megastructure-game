@@ -1,6 +1,7 @@
 # ACCRETION
 
-**A search with no end.** You are a Surveyor in an endless megastructure, searching for the sky. This is like 110% vibecoded btw. im a piece of shit.
+**A search with no end.** You are a Surveyor in an endless megastructure, searching for the sky.
+This is like 110% vibecoded btw. im a piece of shit.
 
 ## ▶ [PLAY IN YOUR BROWSER](https://tombcat66.github.io/Accretion-Blame-inspired-procedural-megastructure-game/))
 
